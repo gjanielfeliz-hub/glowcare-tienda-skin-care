@@ -1,0 +1,16 @@
+
+CARGA: 1 compra(s) simultánea(s)
+Indicador                 Antes      Después    Reducción
+Respuesta media (ms)         100.52     100.58      -0.06%
+Respuesta máxima (ms)        100.65     100.68      -0.03%
+Lote medio (ms)              100.52     100.58      -0.06%
+Aprobadas: 5/5 -> 5/5
+Autorizaciones: 5 -> 5
+
+CARGA: 10 compra(s) simultánea(s)
+Indicador                 Antes      Después    Reducción
+Respuesta media (ms)         557.51     101.15      81.86%
+Respuesta máxima (ms)       1020.94     101.97      90.01%
+Lote medio (ms)             1012.20     101.96      89.93%
+Aprobadas: 50/50 -> 50/50
+Autorizaciones: 50 -> 50

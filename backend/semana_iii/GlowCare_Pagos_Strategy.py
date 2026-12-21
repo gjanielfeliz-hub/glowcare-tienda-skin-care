@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import Enum
+from threading import Lock
 from typing import Mapping, Protocol
 import unittest
 
@@ -34,6 +35,7 @@ class EstrategiaPago(Protocol):
 
 
 class Pasarela(Protocol):
+    """La implementación debe admitir llamadas concurrentes de pedidos distintos."""
     def autorizar(self, monto: Decimal, referencia_demo: str) -> bool:
         ...
 
@@ -41,9 +43,11 @@ class Pasarela(Protocol):
 class PasarelaSimulada:
     def __init__(self):
         self.intentos = 0
+        self._lock = Lock()
 
     def autorizar(self, monto: Decimal, referencia_demo: str) -> bool:
-        self.intentos += 1
+        with self._lock:
+            self.intentos += 1
         return monto > 0 and referencia_demo == "DEMO-APRUEBA"
 
 
