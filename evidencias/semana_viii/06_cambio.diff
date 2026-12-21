@@ -1,0 +1,104 @@
+--- a/backend/compra.py
++++ b/backend/compra.py
+@@ -1,5 +1,5 @@
+ """Demostración local: una línea por pedido y una instancia compartida."""
+-from threading import Lock
++from threading import Event, Lock
+ from semana_iii.GlowCare_Pagos_Strategy import EstadoPago, crear_modulo
+ 
+ 
+@@ -9,25 +9,50 @@
+         self.pagos = crear_modulo(pasarela)
+         self.pedidos = {}
+         self.lock = Lock()
++        self.en_proceso = {}
+ 
+     def comprar(self, pedido, producto, cantidad, solicitud):
+         if not pedido or not pedido.strip() or type(cantidad) is not int or cantidad < 1:
+             return "DATOS_INVALIDOS"
+         datos = (producto, cantidad, solicitud)
+         with self.lock:
+-            # Un reintento conserva el mismo identificador, incluso sin stock.
++            # Solo se protege la consulta y actualización del estado compartido.
+             if pedido in self.pedidos:
+                 originales, estado = self.pedidos[pedido]
+-                return estado if datos == originales else "PEDIDO_EN_CONFLICTO"
+-            if self.stock.get(producto, 0) < cantidad:
+-                return "SIN_DISPONIBILIDAD"
+-            self.stock[producto] -= cantidad
+-            self.pedidos[pedido] = (datos, "POR_VERIFICAR")
++                if datos != originales:
++                    return "PEDIDO_EN_CONFLICTO"
++                espera = self.en_proceso.get(pedido)
++                if espera is None:
++                    return estado
++                nuevo = False
++            else:
++                if self.stock.get(producto, 0) < cantidad:
++                    return "SIN_DISPONIBILIDAD"
++                self.stock[producto] -= cantidad
++                self.pedidos[pedido] = (datos, "POR_VERIFICAR")
++                espera = self.en_proceso[pedido] = Event()
++                nuevo = True
++
++        if not nuevo:
++            # El mismo pedido espera su resultado; nunca inicia otro cobro.
++            espera.wait()
++            with self.lock:
++                return self.pedidos[pedido][1]
++
++        try:
++            # Los pedidos independientes pueden autorizar pagos a la vez.
+             pago = self.pagos.procesar("tarjeta", solicitud)
+-            if pago.estado == EstadoPago.ERROR_AUTORIZACION:
+-                return "POR_VERIFICAR"
+-            if not pago.permite_confirmar_compra:
+-                self.stock[producto] += cantidad
+-            estado = pago.estado.name
+-            self.pedidos[pedido] = (datos, estado)
+-            return estado
++            with self.lock:
++                if pago.estado == EstadoPago.ERROR_AUTORIZACION:
++                    return "POR_VERIFICAR"
++                if not pago.permite_confirmar_compra:
++                    self.stock[producto] += cantidad
++                estado = pago.estado.name
++                self.pedidos[pedido] = (datos, estado)
++                return estado
++        finally:
++            # Incluso ante una excepción inesperada, se despierta al reintento.
++            # Si no se obtuvo un resultado, la reserva queda POR_VERIFICAR.
++            with self.lock:
++                self.en_proceso.pop(pedido)
++                espera.set()
+--- a/backend/semana_iii/GlowCare_Pagos_Strategy.py
++++ b/backend/semana_iii/GlowCare_Pagos_Strategy.py
+@@ -3,6 +3,7 @@
+ from dataclasses import dataclass
+ from decimal import Decimal
+ from enum import Enum
++from threading import Lock
+ from typing import Mapping, Protocol
+ import unittest
+ 
+@@ -34,6 +35,7 @@
+ 
+ 
+ class Pasarela(Protocol):
++    """La implementación debe admitir llamadas concurrentes de pedidos distintos."""
+     def autorizar(self, monto: Decimal, referencia_demo: str) -> bool:
+         ...
+ 
+@@ -41,9 +43,11 @@
+ class PasarelaSimulada:
+     def __init__(self):
+         self.intentos = 0
++        self._lock = Lock()
+ 
+     def autorizar(self, monto: Decimal, referencia_demo: str) -> bool:
+-        self.intentos += 1
++        with self._lock:
++            self.intentos += 1
+         return monto > 0 and referencia_demo == "DEMO-APRUEBA"
+ 
+ 

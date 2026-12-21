@@ -1,0 +1,41 @@
+test_cp01_autorizar_tarjeta (__main__.PruebasRF05.test_cp01_autorizar_tarjeta) ... ok
+test_cp02_corregir_referencia (__main__.PruebasRF05.test_cp02_corregir_referencia) ... ok
+test_cp03_cambiar_de_metodo (__main__.PruebasRF05.test_cp03_cambiar_de_metodo) ... ok
+test_cp04_seleccionar_contra_entrega (__main__.PruebasRF05.test_cp04_seleccionar_contra_entrega) ... ok
+test_cp05_validar_solicitud (__main__.PruebasRF05.test_cp05_validar_solicitud) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK
+test_01_tarjeta_aprobada (__main__.PruebasModuloPago.test_01_tarjeta_aprobada) ... ok
+test_02_tarjeta_sin_referencia_valida (__main__.PruebasModuloPago.test_02_tarjeta_sin_referencia_valida) ... ok
+test_03_cambiar_metodo_despues_del_rechazo (__main__.PruebasModuloPago.test_03_cambiar_metodo_despues_del_rechazo) ... ok
+test_04_contra_entrega_sin_pasarela (__main__.PruebasModuloPago.test_04_contra_entrega_sin_pasarela) ... ok
+test_05_metodo_desconocido (__main__.PruebasModuloPago.test_05_metodo_desconocido) ... ok
+test_06_monto_invalido_en_ambos_metodos (__main__.PruebasModuloPago.test_06_monto_invalido_en_ambos_metodos) ... ok
+test_07_estrategia_inyectada (__main__.PruebasModuloPago.test_07_estrategia_inyectada) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.000s
+
+OK
+test_cp07_stock_insuficiente (test_compra.PruebasCompra.test_cp07_stock_insuficiente) ... ok
+test_cp08_doble_clic (test_compra.PruebasCompra.test_cp08_doble_clic) ... ok
+test_cp09_desconexion_y_reintento (test_compra.PruebasCompra.test_cp09_desconexion_y_reintento) ... ok
+test_cp10_rechazo_libera_reserva (test_compra.PruebasCompra.test_cp10_rechazo_libera_reserva) ... ok
+test_cp11_otro_pedido_sin_unidades (test_compra.PruebasCompra.test_cp11_otro_pedido_sin_unidades) ... ok
+test_cp12_mismo_id_con_datos_distintos (test_compra.PruebasCompra.test_cp12_mismo_id_con_datos_distintos) ... ok
+test_cp13_solicitudes_simultaneas (test_compra.PruebasCompra.test_cp13_solicitudes_simultaneas) ... ok
+test_cp14_pedidos_independientes_concurrentes (test_concurrencia_compra.PruebasConcurrenciaCompra.test_cp14_pedidos_independientes_concurrentes) ... ok
+test_cp15_reintento_en_curso_sin_doble_cobro (test_concurrencia_compra.PruebasConcurrenciaCompra.test_cp15_reintento_en_curso_sin_doble_cobro) ... ok
+test_cp16_reserva_impide_sobreventa_durante_pago (test_concurrencia_compra.PruebasConcurrenciaCompra.test_cp16_reserva_impide_sobreventa_durante_pago) ... ok
+test_cp17_rechazo_durante_pago_restituye_stock (test_concurrencia_compra.PruebasConcurrenciaCompra.test_cp17_rechazo_durante_pago_restituye_stock) ... ok
+test_cp18_excepcion_inesperada_libera_espera (test_concurrencia_compra.PruebasConcurrenciaCompra.test_cp18_excepcion_inesperada_libera_espera) ... ok
+test_cp06_conexion_interrumpida (test_conexion.Conexion.test_cp06_conexion_interrumpida) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.004s
+
+OK
+GlowCare | Validación completa
